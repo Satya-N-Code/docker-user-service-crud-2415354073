@@ -1,0 +1,43 @@
+version: '3.8'
+
+services:
+  db:
+    image: mysql:8
+    container_name: mysql_db
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: rahasia123
+      MYSQL_DATABASE: user_service_db
+    # Port mapping (Host:Container)
+    ports:
+      - "3307:3306"
+    # Menggunakan Docker volume agar data tidak hilang saat container mati 
+    volumes:
+      - db_data:/var/lib/mysql
+
+  app:
+    build:
+      context: ./app
+      dockerfile: Dockerfile
+    container_name: nodejs_backend
+    restart: always
+    ports:
+      - "3000:3000"
+    env_file:
+      - ./app/.env
+    depends_on:
+      - db
+
+  phpmyadmin:
+    image: phpmyadmin/phpmyadmin
+    container_name: phpmyadmin-app2
+    restart: always
+    ports:
+      - "8080:80"
+    environment:
+      PMA_HOST: db
+    depends_on:
+      - db
+
+volumes:
+  db_data:
